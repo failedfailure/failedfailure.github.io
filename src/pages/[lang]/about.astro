@@ -12,7 +12,7 @@ const config = LOCALES[lang];
 const t = useTranslations(lang);
 ---
 
-<BaseLayout locale={lang} title={t.about.title} description={t.about.intro}>
+<BaseLayout locale={lang} title={t.about.title} description={t.about.intro || config.siteDescription}>
   <header class="page-header">
     <h1 class="page-title">{t.about.title}</h1>
   </header>
@@ -36,7 +36,7 @@ const t = useTranslations(lang);
   </div>
 
   <div class="prose">
-    <p>{t.about.intro}</p>
+    {t.about.intro && <p>{t.about.intro}</p>}
 
     <h2>{t.about.languagesTitle}</h2>
     <p>{t.about.languagesBody}</p>
@@ -57,7 +57,7 @@ const t = useTranslations(lang);
       rel="noopener noreferrer"
       class="about-link-btn"
     >
-      GitHub (@FailedFailure)
+      GitHub (@failedfailure)
     </a>
     <a href={`mailto:${SITE_AUTHOR.email}`} class="about-link-btn">
       {SITE_AUTHOR.email}

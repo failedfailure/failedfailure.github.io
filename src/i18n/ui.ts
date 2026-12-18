@@ -117,7 +117,7 @@ export const UI: Record<Locale, UIStrings> = {
     },
     about: {
       title: '关于',
-      intro: '你好，我是 jdh。这里是我的个人博客，记录技术折腾、留学生活与日常随想。',
+      intro: '',
       languagesTitle: '三语分栏',
       languagesBody: '本站支持中文、English 与 日本語三个独立语区。每篇文章放置在对应的语言目录下；若某篇文章存在多语版本，顶部与页首语言切换栏会自动直达对应译文。',
       legacyTitle: '关于旧博文（2022–2023）',
@@ -184,7 +184,7 @@ export const UI: Record<Locale, UIStrings> = {
     },
     about: {
       title: 'About',
-      intro: "Hi, I'm jdh. This is my personal notebook for software, life abroad, and occasional thoughts.",
+      intro: '',
       languagesTitle: 'Trilingual Editions',
       languagesBody: 'Posts are organized into dedicated Chinese, English, and Japanese editions. Articles written in multiple languages are linked directly via the language switcher.',
       legacyTitle: 'Legacy Archive (2022–2023)',
@@ -251,7 +251,7 @@ export const UI: Record<Locale, UIStrings> = {
     },
     about: {
       title: '概要',
-      intro: 'こんにちは、jdh です。開発のこと、留学生活、日々のメモを気ままに書き留める個人ブログです。',
+      intro: '',
       languagesTitle: '三言語構成について',
       languagesBody: 'このブログは中国語・英語・日本語の3言語それぞれ独立した記事一覧を持っています。翻訳版が存在する記事は、言語切替から直接移動できます。',
       legacyTitle: '旧ブログ（2022–2023）について',
