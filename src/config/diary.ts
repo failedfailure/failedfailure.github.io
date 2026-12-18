@@ -19,7 +19,7 @@ export interface WrappedKeyEnvelope {
 }
 
 export const DIARY_GITHUB_CONFIG = {
-  owner: 'FailedFailure',
+  owner: 'failedfailure',
   repo: 'failedfailure.github.io',
   branch: 'chin-kosei-data',
   filePath: 'diary.enc.json',
