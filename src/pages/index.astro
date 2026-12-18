@@ -1,5 +1,60 @@
 ---
 import '../styles/global.css';
+import { LOCALES, SITE_AUTHOR, SUPPORTED_LOCALES, type Locale } from '../i18n/config';
+import { getAllPublishedPosts, getPostLocale } from '../i18n/utils';
+import ThemeToggle from '../components/ThemeToggle.astro';
+
+const allPosts = await getAllPublishedPosts();
+const counts: Record<Locale, number> = {
+  zh: allPosts.filter((p) => getPostLocale(p) === 'zh').length,
+  en: allPosts.filter((p) => getPostLocale(p) === 'en').length,
+  ja: allPosts.filter((p) => getPostLocale(p) === 'ja').length,
+};
+
+const cards: Array<{
+  locale: Locale;
+  eyebrow: string;
+  label: string;
+  title: string;
+  subtitle: string;
+  desc: string;
+  countText: string;
+  href: string;
+}> = [
+  {
+    locale: 'zh',
+    eyebrow: 'CHINESE',
+    label: '中文',
+    title: LOCALES.zh.siteTitle,
+    subtitle: LOCALES.zh.siteSubtitle,
+    desc: LOCALES.zh.siteDescription,
+    countText: `${counts.zh} 篇文章`,
+    href: '/zh/',
+  },
+  {
+    locale: 'en',
+    eyebrow: 'ENGLISH',
+    label: 'English',
+    title: LOCALES.en.siteTitle,
+    subtitle: LOCALES.en.siteSubtitle,
+    desc: LOCALES.en.siteDescription,
+    countText: `${counts.en} ${counts.en === 1 ? 'post' : 'posts'}`,
+    href: '/en/',
+  },
+  {
+    locale: 'ja',
+    eyebrow: 'JAPANESE',
+    label: '日本語',
+    title: LOCALES.ja.siteTitle,
+    subtitle: LOCALES.ja.siteSubtitle,
+    desc: LOCALES.ja.siteDescription,
+    countText: `${counts.ja} 件の記事`,
+    href: '/ja/',
+  },
+];
+
+const currentYear = new Date().getFullYear();
+const canonicalUrl = new URL('/', Astro.site).toString();
 ---
 
 <!doctype html>
@@ -7,36 +62,470 @@ import '../styles/global.css';
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>失败青年的摆烂编年史</title>
-    <meta http-equiv="refresh" content="0;url=/zh/" />
+    <meta name="generator" content={Astro.generator} />
+    <title>失败青年的摆烂编年史 · {SITE_AUTHOR.domain}</title>
+    <meta name="description" content={LOCALES.zh.siteDescription} />
+    <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
+    {
+      SUPPORTED_LOCALES.map((loc) => (
+        <link
+          rel="alternate"
+          hreflang={LOCALES[loc].htmlLang}
+          href={new URL(`/${loc}/`, Astro.site).toString()}
+        />
+      ))
+    }
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={LOCALES.zh.siteTitle} />
+    <meta property="og:description" content={LOCALES.zh.siteDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+JP:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+JP:wght@500;600&family=Noto+Serif+SC:wght@500;600&display=swap"
+    />
+
+    <script is:inline>
+      (function () {
+        try {
+          const saved = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+
+  <body>
+    <div class="portal-page">
+      <div class="portal-topbar">
+        <span class="portal-domain">{SITE_AUTHOR.domain}</span>
+        <ThemeToggle label="切换深浅色主题 / Toggle theme / テーマ切替" />
+      </div>
+
+      <main class="portal-main">
+        <div class="portal-container">
+          <header class="portal-hero">
+            <img
+              src={SITE_AUTHOR.avatar}
+              alt={SITE_AUTHOR.name}
+              width="64"
+              height="64"
+              class="portal-avatar"
+            />
+            <h1 class="portal-title">{LOCALES.zh.siteTitle}</h1>
+            <p class="portal-prompt">选择语言 · Choose Language · 言語を選択</p>
+          </header>
+
+          <nav class="lang-grid" aria-label="Language selection">
+            {
+              cards.map((card) => (
+                <a
+                  href={card.href}
+                  hreflang={LOCALES[card.locale].htmlLang}
+                  lang={LOCALES[card.locale].htmlLang}
+                  class="lang-card"
+                  data-portal-locale={card.locale}
+                >
+                  <div class="lang-card-top">
+                    <span class="lang-card-eyebrow">{card.eyebrow}</span>
+                    <span class="lang-card-recent" data-recent-badge={card.locale} aria-hidden="true" />
+                  </div>
+                  <div class="lang-card-label">{card.label}</div>
+                  <div class="lang-card-site">{card.title}</div>
+                  <p class="lang-card-desc">{card.desc}</p>
+                  <div class="lang-card-footer">
+                    <span class="lang-card-count">{card.countText}</span>
+                    <span class="lang-card-arrow" aria-hidden="true">→</span>
+                  </div>
+                </a>
+              ))
+            }
+          </nav>
+
+          <a href="/legacy/" class="portal-legacy">
+            <div class="portal-legacy-left">
+              <span class="portal-legacy-badge">2022–2023</span>
+              <span class="portal-legacy-text">
+                <strong>旧博文档案馆</strong> · Legacy Archive · 旧ブログアーカイブ
+              </span>
+            </div>
+            <span class="portal-legacy-cta">Hexo + NexT (8 posts) →</span>
+          </a>
+        </div>
+      </main>
+
+      <footer class="portal-footer">
+        <span>© 2022–{currentYear} {SITE_AUTHOR.name}</span>
+        <div class="portal-footer-links">
+          <a
+            href={SITE_AUTHOR.github}
+            title={`GitHub → ${SITE_AUTHOR.github}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="portal-icon-link"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 0.3C5.37 0.3 0 5.67 0 12.3c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.05-.02-2.06-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22 0 1.6-.01 2.9-.01 3.29 0 .32.22.7.83.58C20.57 22.1 24 17.6 24 12.3 24 5.67 18.63.3 12 .3Z"
+              />
+            </svg>
+            <span>GitHub</span>
+          </a>
+          <a
+            href={`mailto:${SITE_AUTHOR.email}`}
+            title={`E-Mail → ${SITE_AUTHOR.email}`}
+            class="portal-icon-link"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="20" height="16" x="2" y="4" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+            <span>E-Mail</span>
+          </a>
+        </div>
+      </footer>
+    </div>
+
     <script is:inline>
       (function () {
         try {
           const saved = localStorage.getItem('preferred-locale');
-          const allowed = ['zh', 'en', 'ja'];
-          const target = saved && allowed.includes(saved) ? saved : 'zh';
-          window.location.replace('/' + target + '/');
-        } catch (_) {
-          window.location.replace('/zh/');
-        }
+          const labels = { zh: '上次访问', en: 'Last visited', ja: '前回' };
+          if (saved && labels[saved]) {
+            const badge = document.querySelector('[data-recent-badge="' + saved + '"]');
+            const card = document.querySelector('[data-portal-locale="' + saved + '"]');
+            if (badge) {
+              badge.textContent = labels[saved];
+              badge.classList.add('is-shown');
+            }
+            if (card) {
+              card.classList.add('is-recent');
+            }
+          }
+
+          document.querySelectorAll('[data-portal-locale]').forEach((el) => {
+            el.addEventListener('click', () => {
+              const loc = el.getAttribute('data-portal-locale');
+              if (loc) localStorage.setItem('preferred-locale', loc);
+            });
+          });
+        } catch (_) {}
       })();
     </script>
-  </head>
-  <body>
-    <main class="site-main" style="display:flex;align-items:center;justify-content:center;min-height:100vh;">
-      <div class="container" style="text-align:center;">
-        <h1 class="hero-title" style="margin-bottom:1.25rem;">失败青年的摆烂编年史</h1>
-        <p class="hero-desc" style="margin:0 auto 1.5rem;">
-          选择语言 · Choose Language · 言語を選択
-        </p>
-        <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
-          <a href="/zh/" class="about-link-btn">中文</a>
-          <a href="/en/" class="about-link-btn">English</a>
-          <a href="/ja/" class="about-link-btn">日本語</a>
-          <a href="/legacy/" class="about-link-btn">旧博文档案馆 (2022–2023)</a>
-        </div>
-      </div>
-    </main>
+
+    <style>
+      .portal-page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 0 1.25rem;
+      }
+
+      .portal-topbar {
+        width: 100%;
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 1.25rem 0 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .portal-domain {
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        letter-spacing: 0.02em;
+      }
+
+      .portal-main {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 0 3rem;
+      }
+
+      .portal-container {
+        width: 100%;
+        max-width: 880px;
+      }
+
+      .portal-hero {
+        text-align: center;
+        margin-bottom: 2.5rem;
+      }
+
+      .portal-avatar {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin: 0 auto 1.15rem;
+        border: 1px solid var(--border-strong);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .portal-title {
+        margin: 0 0 0.6rem;
+        font-family: var(--font-serif);
+        font-size: clamp(1.75rem, 4vw, 2.35rem);
+        font-weight: 600;
+        line-height: 1.25;
+        letter-spacing: -0.015em;
+      }
+
+      .portal-prompt {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        letter-spacing: 0.04em;
+      }
+
+      .lang-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.1rem;
+        margin-bottom: 1.4rem;
+      }
+
+      .lang-card {
+        display: flex;
+        flex-direction: column;
+        padding: 1.4rem 1.35rem 1.25rem;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        position: relative;
+        overflow: hidden;
+        transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+      }
+
+      .lang-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2.5px;
+        background: var(--accent);
+        opacity: 0;
+        transition: opacity var(--transition);
+      }
+
+      .lang-card:hover {
+        border-color: var(--border-strong);
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+      }
+
+      .lang-card:hover::before,
+      .lang-card.is-recent::before {
+        opacity: 1;
+      }
+
+      .lang-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.7rem;
+      }
+
+      .lang-card-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+      }
+
+      .lang-card-recent {
+        display: none;
+        font-size: 0.7rem;
+        color: var(--accent);
+        background: var(--accent-soft);
+        padding: 0.12rem 0.48rem;
+        border-radius: 999px;
+        font-weight: 500;
+      }
+
+      .lang-card-recent.is-shown {
+        display: inline-block;
+      }
+
+      .lang-card-label {
+        font-family: var(--font-serif);
+        font-size: 1.5rem;
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--text);
+        margin-bottom: 0.5rem;
+      }
+
+      .lang-card-site {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--text);
+        line-height: 1.45;
+        margin-bottom: 0.35rem;
+      }
+
+      .lang-card-desc {
+        margin: 0 0 1.25rem;
+        font-size: 0.84rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+        flex: 1;
+      }
+
+      .lang-card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 0.8rem;
+        border-top: 1px dashed var(--border);
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      .lang-card-count {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+      }
+
+      .lang-card-arrow {
+        color: var(--accent);
+        font-size: 0.95rem;
+        transition: transform var(--transition);
+      }
+
+      .lang-card:hover .lang-card-arrow {
+        transform: translateX(3px);
+      }
+
+      .portal-legacy {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+        flex-wrap: wrap;
+        padding: 0.95rem 1.25rem;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        border-radius: 10px;
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+        transition: border-color var(--transition), background-color var(--transition);
+      }
+
+      .portal-legacy:hover {
+        border-color: var(--border-strong);
+        border-left-color: var(--accent);
+        color: var(--text);
+      }
+
+      .portal-legacy-left {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+      }
+
+      .portal-legacy-badge {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--accent);
+        background: var(--accent-soft);
+        padding: 0.16rem 0.5rem;
+        border-radius: 999px;
+      }
+
+      .portal-legacy-text strong {
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .portal-legacy-cta {
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        color: var(--accent);
+      }
+
+      .portal-footer {
+        width: 100%;
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 1.25rem 0 1.75rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+      }
+
+      .portal-footer-links {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+
+      .portal-icon-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.24rem 0.55rem;
+        border-radius: 4px;
+        color: var(--text-secondary);
+        transition: background-color var(--transition), color var(--transition);
+      }
+
+      .portal-icon-link:hover {
+        background: var(--bg-subtle);
+        color: var(--text);
+      }
+
+      @media (max-width: 760px) {
+        .lang-grid {
+          grid-template-columns: 1fr;
+          gap: 0.85rem;
+        }
+
+        .portal-hero {
+          margin-bottom: 1.75rem;
+        }
+      }
+    </style>
   </body>
 </html>
