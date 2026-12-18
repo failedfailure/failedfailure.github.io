@@ -5,11 +5,11 @@
  * - Zero plaintext passwords are stored here.
  * - Both viewer and admin envelopes wrap the same 256-bit random AES-GCM Data Encryption Key (DEK)
  *   using PBKDF2-SHA256 (300,000 iterations).
- * - Diary entries are stored encrypted in `diary.enc.json` on the isolated `chin-kosei-data` branch
+ * - Diary entries are stored encrypted in `diary.enc.json` on the isolated `chin_kosei_data` branch
  *   so writing entries never pollutes `main` or triggers GitHub Pages rebuilds.
  *
  * To rotate passwords later, run:
- *   node scripts/generate-diary-keys.mjs "<newViewerPassword>" "<newAdminPassword>"
+ *   node scripts/generate_diary_keys.mjs "<newViewerPassword>" "<newAdminPassword>"
  */
 
 export interface WrappedKeyEnvelope {
@@ -21,7 +21,7 @@ export interface WrappedKeyEnvelope {
 export const DIARY_GITHUB_CONFIG = {
   owner: 'failedfailure',
   repo: 'failedfailure.github.io',
-  branch: 'chin-kosei-data',
+  branch: 'chin_kosei_data',
   filePath: 'diary.enc.json',
 } as const;
 

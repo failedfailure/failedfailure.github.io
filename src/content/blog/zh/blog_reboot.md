@@ -3,7 +3,7 @@ title: "博客迁徙至 Astro：重新开始的三语记录"
 description: "从 Hexo + NexT 迁移到 Astro，支持中文、English、日本語三语独立分栏，并完整保留 2022–2023 年旧博文档案馆。"
 pubDate: 2026-12-10
 tags: ["随笔", "博客搭建"]
-translationKey: "blog-reboot"
+translationKey: "blog_reboot"
 ---
 
 时隔多年，终于给 `failedfailure.github.io` 换上了新的框架。
@@ -26,7 +26,7 @@ title: "文章标题"
 description: "简短摘要"
 pubDate: 2026-12-10
 tags: ["技术", "笔记"]
-translationKey: "optional-shared-key"
+translationKey: "optional_shared_key"
 ---
 ```
 

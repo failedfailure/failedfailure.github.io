@@ -360,7 +360,7 @@ export class GitHubDiaryClient {
       throw new Error(commitRes.data.message || '创建 GitHub 初始提交失败。');
     }
 
-    // 4. Create branch ref refs/heads/chin-kosei-data
+    // 4. Create branch ref refs/heads/chin_kosei_data
     const refRes = await this.githubJson<{ message?: string }>(
       `${this.apiBase}/git/refs`,
       pat,

@@ -26,9 +26,9 @@
 
 只需将 `.md` 或 `.mdx` 文件放入对应语言目录即可自动归入对应语区：
 
-- 中文：`src/content/blog/zh/my-post.md` → `/zh/posts/my-post/`
-- 英文：`src/content/blog/en/my-post.md` → `/en/posts/my-post/`
-- 日文：`src/content/blog/ja/my-post.md` → `/ja/posts/my-post/`
+- 中文：`src/content/blog/zh/my_post.md` → `/zh/posts/my_post/`
+- 英文：`src/content/blog/en/my_post.md` → `/en/posts/my_post/`
+- 日文：`src/content/blog/ja/my_post.md` → `/ja/posts/my_post/`
 
 ### Frontmatter 示例
 
@@ -40,7 +40,7 @@ pubDate: 2026-12-10
 updatedDate: 2026-12-12        # 可选
 tags: ["标签1", "标签2"]
 draft: false                   # 设为 true 时仅本地预览可见，生产构建自动隐藏
-translationKey: "my-topic"     # 可选：多语同主题文章填相同值即可互相跳转
+translationKey: "my_topic"     # 可选：多语同主题文章填相同值即可互相跳转
 ---
 
 正文内容……

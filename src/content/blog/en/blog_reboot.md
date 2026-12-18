@@ -3,7 +3,7 @@ title: "Rebuilding This Blog with Astro: Now in Three Languages"
 description: "Moving failedfailure.github.io from Hexo + NexT to Astro with dedicated Chinese, English, and Japanese editions — plus a preserved archive of all legacy posts."
 pubDate: 2026-12-10
 tags: ["meta", "astro"]
-translationKey: "blog-reboot"
+translationKey: "blog_reboot"
 ---
 
 After a long hiatus, `failedfailure.github.io` has a new home built on **Astro**.
@@ -24,7 +24,7 @@ title: "Post Title"
 description: "A short summary."
 pubDate: 2026-12-10
 tags: ["engineering"]
-translationKey: "optional-shared-key"
+translationKey: "optional_shared_key"
 ---
 ```
 

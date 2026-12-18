@@ -3,7 +3,7 @@ title: "Astro でブログを刷新しました：中国語・英語・日本語
 description: "Hexo + NexT から Astro へ移行し、中・英・日の三言語をそれぞれ独立した構成にしました。2022〜2023年の旧記事もアーカイブとして保存しています。"
 pubDate: 2026-12-10
 tags: ["お知らせ", "ブログ構築"]
-translationKey: "blog-reboot"
+translationKey: "blog_reboot"
 ---
 
 久しぶりに `failedfailure.github.io` を作り直し、フレームワークを Hexo から **Astro** に移行しました。
@@ -24,7 +24,7 @@ title: "記事タイトル"
 description: "記事の概要"
 pubDate: 2026-12-10
 tags: ["メモ"]
-translationKey: "optional-shared-key"
+translationKey: "optional_shared_key"
 ---
 ```
 

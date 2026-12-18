@@ -1,7 +1,7 @@
 /**
  * Utility script to rotate viewer/admin passwords for 陈孝正日记 (/chin_kosei/).
  * Usage:
- *   node scripts/generate-diary-keys.mjs "<viewerPassword>" "<adminPassword>"
+ *   node scripts/generate_diary_keys.mjs "<viewerPassword>" "<adminPassword>"
  *
  * Outputs wrapped AES-256-GCM key envelopes (zero plaintext passwords) to paste into src/config/diary.ts.
  */
@@ -59,7 +59,7 @@ async function wrapKeyWithPassword(rawDekBytes, password, role) {
 
 const [, , viewerPass, adminPass] = process.argv;
 if (!viewerPass || !adminPass) {
-  console.error('Usage: node scripts/generate-diary-keys.mjs "<viewerPassword>" "<adminPassword>"');
+  console.error('Usage: node scripts/generate_diary_keys.mjs "<viewerPassword>" "<adminPassword>"');
   process.exit(1);
 }
 

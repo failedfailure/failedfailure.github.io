@@ -6,7 +6,7 @@ import { DIARY_GITHUB_CONFIG } from '../config/diary';
 const MOODS = ['平静', '开心', '沉思', '疲惫', '感慨', '微醺', '失眠'];
 const WEATHERS = ['晴', '多云', '阴', '雨', '雪', '夜'];
 const repoFull = `${DIARY_GITHUB_CONFIG.owner}/${DIARY_GITHUB_CONFIG.repo}`;
-const prefilledTokenUrl = `https://github.com/settings/personal-access-tokens/new?name=chin-kosei-diary&description=${encodeURIComponent(`Encrypted diary sync for ${DIARY_GITHUB_CONFIG.repo}`)}&target_name=${encodeURIComponent(DIARY_GITHUB_CONFIG.owner)}&expires_in=365&contents=write`;
+const prefilledTokenUrl = `https://github.com/settings/personal-access-tokens/new?name=chin_kosei_diary&description=${encodeURIComponent(`Encrypted diary sync for ${DIARY_GITHUB_CONFIG.repo}`)}&target_name=${encodeURIComponent(DIARY_GITHUB_CONFIG.owner)}&expires_in=365&contents=write`;
 ---
 
 <!doctype html>
@@ -948,7 +948,7 @@ const prefilledTokenUrl = `https://github.com/settings/personal-access-tokens/ne
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `chin-kosei-diary-${todayStr()}.md`;
+        a.download = `chin_kosei_diary_${todayStr()}.md`;
         a.click();
         URL.revokeObjectURL(url);
         showToast('已导出 Markdown 备份');
