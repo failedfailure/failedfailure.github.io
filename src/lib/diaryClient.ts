@@ -172,11 +172,11 @@ export class GitHubDiaryClient {
 
     if (!verifyRes.ok) {
       if (verifyRes.status === 401) {
-        throw new Error('Token 无效或已过期，请检查后重试。');
+        throw new Error('Token 无效或已过期，请检查是否完整复制后重试。');
       }
       if (verifyRes.status === 403 || verifyRes.status === 404) {
         throw new Error(
-          `该 Token 无权访问 ${this.owner}/${this.repo}，请确认已勾选该仓库的 Contents 读写权限。`,
+          `该 Token 无权访问 ${this.owner}/${this.repo}，请在 Repository access 勾选该仓库并添加 Contents: Read and write 权限。`,
         );
       }
       throw new Error(`验证 Token 失败 (HTTP ${verifyRes.status})。`);
@@ -187,7 +187,9 @@ export class GitHubDiaryClient {
       owner?: { login?: string };
     };
     if (repoData.permissions && repoData.permissions.push === false) {
-      throw new Error('该 Token 仅有只读权限，请在 GitHub 勾选 Contents: Read and write。');
+      throw new Error(
+        '该 Token 仅有只读权限，请在 Permissions 中点 + Add permissions 添加 Contents 并设为 Read and write。',
+      );
     }
 
     const encrypted = await encryptJsonWithKey({ pat: trimmed }, session.adminKekBase64);

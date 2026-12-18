@@ -6,6 +6,7 @@ import { DIARY_GITHUB_CONFIG } from '../config/diary';
 const MOODS = ['平静', '开心', '沉思', '疲惫', '感慨', '微醺', '失眠'];
 const WEATHERS = ['晴', '多云', '阴', '雨', '雪', '夜'];
 const repoFull = `${DIARY_GITHUB_CONFIG.owner}/${DIARY_GITHUB_CONFIG.repo}`;
+const prefilledTokenUrl = `https://github.com/settings/personal-access-tokens/new?name=chin-kosei-diary&description=${encodeURIComponent(`Encrypted diary sync for ${DIARY_GITHUB_CONFIG.repo}`)}&target_name=${encodeURIComponent(DIARY_GITHUB_CONFIG.owner)}&expires_in=365&contents=write`;
 ---
 
 <!doctype html>
@@ -222,23 +223,31 @@ const repoFull = `${DIARY_GITHUB_CONFIG.owner}/${DIARY_GITHUB_CONFIG.repo}`;
             </div>
             <ol class="token-steps">
               <li>
-                前往{' '}
+                点击{' '}
                 <a
-                  href="https://github.com/settings/personal-access-tokens/new"
+                  href={prefilledTokenUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  GitHub Fine-Grained Token 创建页
+                  一键预填打开 GitHub Fine-Grained Token 创建页
                 </a>
-                ，新建一个 Token。
+                （已自动预填名称与 <code>Contents: Read and write</code> 权限；手动路径：GitHub 头像 →{' '}
+                <code>Settings</code> → <code>Developer settings</code> →{' '}
+                <code>Personal access tokens</code> → <code>Fine-grained tokens</code> →{' '}
+                <code>Generate new token</code>）。
               </li>
               <li>
-                Repository access 选 <code>Only select repositories</code> → 勾选{' '}
-                <code>{repoFull}</code>。
+                在 <strong>Repository access</strong> 选择 <code>Only select repositories</code> →
+                勾选 <code>{repoFull}</code>。
               </li>
               <li>
-                Repository permissions 展开 <code>Contents</code> → 选择{' '}
-                <code>Read and write</code>，生成后粘贴在下方保存即可。
+                在 <strong>Permissions</strong> 确认已包含 <code>Contents: Read and write</code>
+                （如未自动出现，点 <code>+ Add permissions</code> → 搜索并勾选 <code>Contents</code>
+                → 将权限改为 <code>Read and write</code>，系统会自动附带 <code>Metadata: Read-only</code>）。
+              </li>
+              <li>
+                滑到底部点击 <strong>Generate token</strong>，复制 <code>github_pat_...</code>
+                （或使用勾选了 <code>repo</code> 权限的 Classic Token <code>ghp_...</code>）粘贴到下方即可。
               </li>
             </ol>
 
