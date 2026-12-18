@@ -1,0 +1,69 @@
+---
+import { LOCALES, SITE_AUTHOR, SUPPORTED_LOCALES, type Locale } from '../../i18n/config';
+import { useTranslations } from '../../i18n/ui';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return SUPPORTED_LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const config = LOCALES[lang];
+const t = useTranslations(lang);
+---
+
+<BaseLayout locale={lang} title={t.about.title} description={t.about.intro}>
+  <header class="page-header">
+    <h1 class="page-title">{t.about.title}</h1>
+  </header>
+
+  <div class="about-profile">
+    <img
+      src={SITE_AUTHOR.avatar}
+      alt={SITE_AUTHOR.name}
+      width="68"
+      height="68"
+      class="about-avatar"
+    />
+    <div>
+      <div style="font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600;">
+        {SITE_AUTHOR.name}
+      </div>
+      <div style="font-size: 0.9rem; color: var(--text-secondary);">
+        {config.siteSubtitle} · {SITE_AUTHOR.domain}
+      </div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>{t.about.intro}</p>
+
+    <h2>{t.about.languagesTitle}</h2>
+    <p>{t.about.languagesBody}</p>
+
+    <h2>{t.about.legacyTitle}</h2>
+    <p>{t.about.legacyBody}</p>
+    <p>
+      <a href="/legacy/">{t.about.legacyButton}</a>
+    </p>
+
+    <h2>{t.about.linksTitle}</h2>
+  </div>
+
+  <div class="about-links">
+    <a
+      href={SITE_AUTHOR.github}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="about-link-btn"
+    >
+      GitHub (@FailedFailure)
+    </a>
+    <a href={`mailto:${SITE_AUTHOR.email}`} class="about-link-btn">
+      {SITE_AUTHOR.email}
+    </a>
+    <a href={`/${lang}/rss.xml`} class="about-link-btn">
+      {t.footer.rss}
+    </a>
+  </div>
+</BaseLayout>

@@ -1,0 +1,74 @@
+---
+import { SUPPORTED_LOCALES, type Locale } from '../../../i18n/config';
+import { useTranslations } from '../../../i18n/ui';
+import {
+  getAllPublishedPosts,
+  getAvailableLocaleBadges,
+  getPostLocale,
+  type BlogEntry,
+} from '../../../i18n/utils';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostListItem from '../../../components/PostListItem.astro';
+
+export async function getStaticPaths() {
+  const allPosts = await getAllPublishedPosts();
+  const paths: Array<{
+    params: { lang: Locale; tag: string };
+    props: { tag: string; posts: BlogEntry[]; allPosts: BlogEntry[] };
+  }> = [];
+
+  for (const lang of SUPPORTED_LOCALES) {
+    const langPosts = allPosts.filter((p) => getPostLocale(p) === lang);
+    const uniqueTags = new Set<string>();
+    for (const p of langPosts) {
+      for (const tag of p.data.tags) {
+        uniqueTags.add(tag);
+      }
+    }
+    for (const tag of uniqueTags) {
+      paths.push({
+        params: { lang, tag },
+        props: {
+          tag,
+          posts: langPosts.filter((p) => p.data.tags.includes(tag)),
+          allPosts,
+        },
+      });
+    }
+  }
+
+  return paths;
+}
+
+interface Props {
+  tag: string;
+  posts: BlogEntry[];
+  allPosts: BlogEntry[];
+}
+
+const lang = Astro.params.lang as Locale;
+const { tag, posts, allPosts } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<BaseLayout locale={lang} title={`#${tag}`} description={t.tags.postsTaggedWith(tag)}>
+  <header class="page-header">
+    <a href={`/${lang}/tags/`} class="article-back">
+      ← {t.tags.allTags}
+    </a>
+    <h1 class="page-title">{t.tags.postsTaggedWith(tag)}</h1>
+    <p class="page-desc">{t.home.postCount(posts.length)}</p>
+  </header>
+
+  <ul class="post-list">
+    {
+      posts.map((post) => (
+        <PostListItem
+          post={post}
+          locale={lang}
+          otherLocales={getAvailableLocaleBadges(allPosts, post)}
+        />
+      ))
+    }
+  </ul>
+</BaseLayout>

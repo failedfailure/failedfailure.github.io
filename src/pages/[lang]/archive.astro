@@ -1,0 +1,60 @@
+---
+import { SUPPORTED_LOCALES, type Locale } from '../../i18n/config';
+import { useTranslations } from '../../i18n/ui';
+import {
+  formatShortDate,
+  getPostEntryUrl,
+  getPostsByLocale,
+  groupPostsByYear,
+} from '../../i18n/utils';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return SUPPORTED_LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const t = useTranslations(lang);
+const posts = await getPostsByLocale(lang);
+const groups = groupPostsByYear(posts);
+---
+
+<BaseLayout locale={lang} title={t.archive.title} description={t.archive.description}>
+  <header class="page-header">
+    <h1 class="page-title">{t.archive.title}</h1>
+    <p class="page-desc">{t.archive.totalPosts(posts.length)}</p>
+  </header>
+
+  {
+    groups.length > 0 ? (
+      groups.map(({ year, posts: yearPosts }) => (
+        <section class="archive-year-group">
+          <h2 class="archive-year">{year}</h2>
+          <ul class="archive-list">
+            {yearPosts.map((post) => (
+              <li class="archive-row">
+                <time class="archive-date" datetime={post.data.pubDate.toISOString()}>
+                  {formatShortDate(post.data.pubDate)}
+                </time>
+                <a href={getPostEntryUrl(post)} class="archive-link">
+                  {post.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    ) : (
+      <div class="empty-state">{t.home.emptyPosts}</div>
+    )
+  }
+
+  <div
+    style="margin-top: 2.5rem; padding: 1rem 1.2rem; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.9rem;"
+  >
+    <span style="color: var(--text-secondary);">{t.archive.legacyNote}</span>
+    <a href="/legacy/" style="color: var(--accent); font-weight: 500;">
+      {t.archive.legacyLink}
+    </a>
+  </div>
+</BaseLayout>

@@ -1,0 +1,42 @@
+---
+import type { Locale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<a href="/legacy/" class="legacy-card">
+  <div class="legacy-card-top">
+    <span class="legacy-badge">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="12"
+        height="12"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect width="20" height="5" x="2" y="3" rx="1" />
+        <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
+        <path d="M10 12h4" />
+      </svg>
+      {t.legacy.badge}
+    </span>
+    <span class="legacy-meta">{t.legacy.meta}</span>
+  </div>
+  <h2 class="legacy-title">{t.legacy.title}</h2>
+  <p class="legacy-desc">{t.legacy.description}</p>
+  <span class="legacy-cta">
+    {t.legacy.cta}
+    <span class="arrow" aria-hidden="true">→</span>
+  </span>
+</a>

@@ -1,0 +1,65 @@
+---
+import { LOCALES, SITE_AUTHOR, type Locale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  locale: Locale;
+  currentPath: string;
+  translationUrls?: Partial<Record<Locale, string>>;
+}
+
+const { locale, currentPath, translationUrls } = Astro.props;
+const config = LOCALES[locale];
+const t = useTranslations(locale);
+
+const navItems = [
+  { href: `/${locale}/`, label: t.nav.posts, active: currentPath === `/${locale}/` || currentPath.startsWith(`/${locale}/posts/`) },
+  { href: `/${locale}/archive/`, label: t.nav.archive, active: currentPath.startsWith(`/${locale}/archive/`) },
+  { href: `/${locale}/tags/`, label: t.nav.tags, active: currentPath.startsWith(`/${locale}/tags/`) },
+  { href: `/legacy/`, label: t.nav.legacy, active: false },
+  { href: `/${locale}/about/`, label: t.nav.about, active: currentPath.startsWith(`/${locale}/about/`) },
+];
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href={`/${locale}/`} class="site-brand">
+      <img
+        src={SITE_AUTHOR.avatar}
+        alt={SITE_AUTHOR.name}
+        width="26"
+        height="26"
+        class="brand-avatar"
+      />
+      <span>{config.siteTitle}</span>
+    </a>
+
+    <div class="header-right">
+      <nav class="site-nav" aria-label="Main navigation">
+        {
+          navItems.map((item) => (
+            <a
+              href={item.href}
+              class:list={['nav-link', { active: item.active }]}
+              aria-current={item.active ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="header-controls">
+        <LanguageSwitcher
+          currentLocale={locale}
+          currentPath={currentPath}
+          label={t.a11y.switchLanguage}
+          translationUrls={translationUrls}
+        />
+        <ThemeToggle label={t.a11y.toggleTheme} />
+      </div>
+    </div>
+  </div>
+</header>

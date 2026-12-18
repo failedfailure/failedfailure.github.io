@@ -1,0 +1,55 @@
+---
+import { render } from 'astro:content';
+import type { Locale } from '../../../i18n/config';
+import {
+  getAllPublishedPosts,
+  getPostLocale,
+  getPostSlug,
+  getTranslationsForPost,
+  type BlogEntry,
+} from '../../../i18n/utils';
+import PostLayout from '../../../layouts/PostLayout.astro';
+
+export async function getStaticPaths() {
+  const allPosts = await getAllPublishedPosts();
+
+  return allPosts.map((post) => {
+    const lang = getPostLocale(post);
+    const slug = getPostSlug(post);
+    const sameLangPosts = allPosts.filter((p) => getPostLocale(p) === lang);
+    const index = sameLangPosts.findIndex((p) => p.id === post.id);
+
+    // Posts are sorted newest-first: index + 1 is older (prev), index - 1 is newer (next)
+    const prevPost = index < sameLangPosts.length - 1 ? sameLangPosts[index + 1] : undefined;
+    const nextPost = index > 0 ? sameLangPosts[index - 1] : undefined;
+    const translations = getTranslationsForPost(allPosts, post);
+
+    return {
+      params: { lang, slug },
+      props: { post, prevPost, nextPost, translations },
+    };
+  });
+}
+
+interface Props {
+  post: BlogEntry;
+  prevPost?: BlogEntry;
+  nextPost?: BlogEntry;
+  translations: ReturnType<typeof getTranslationsForPost>;
+}
+
+const lang = Astro.params.lang as Locale;
+const { post, prevPost, nextPost, translations } = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<PostLayout
+  locale={lang}
+  post={post}
+  headings={headings}
+  translations={translations}
+  prevPost={prevPost}
+  nextPost={nextPost}
+>
+  <Content />
+</PostLayout>

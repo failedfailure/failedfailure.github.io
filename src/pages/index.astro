@@ -1,0 +1,42 @@
+---
+import '../styles/global.css';
+---
+
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>失败青年的编年史 · FailedFailure</title>
+    <meta http-equiv="refresh" content="0;url=/zh/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      (function () {
+        try {
+          const saved = localStorage.getItem('preferred-locale');
+          const allowed = ['zh', 'en', 'ja'];
+          const target = saved && allowed.includes(saved) ? saved : 'zh';
+          window.location.replace('/' + target + '/');
+        } catch (_) {
+          window.location.replace('/zh/');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <main class="site-main" style="display:flex;align-items:center;justify-content:center;min-height:100vh;">
+      <div class="container" style="text-align:center;">
+        <h1 class="hero-title" style="margin-bottom:1.25rem;">FailedFailure</h1>
+        <p class="hero-desc" style="margin:0 auto 1.5rem;">
+          选择语言 · Choose Language · 言語を選択
+        </p>
+        <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
+          <a href="/zh/" class="about-link-btn">中文</a>
+          <a href="/en/" class="about-link-btn">English</a>
+          <a href="/ja/" class="about-link-btn">日本語</a>
+          <a href="/legacy/" class="about-link-btn">旧博文档案馆 (2022–2023)</a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

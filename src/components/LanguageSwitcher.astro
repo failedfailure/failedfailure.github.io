@@ -1,0 +1,62 @@
+---
+import { LOCALES, SUPPORTED_LOCALES, type Locale } from '../i18n/config';
+
+interface Props {
+  currentLocale: Locale;
+  currentPath: string;
+  label: string;
+  translationUrls?: Partial<Record<Locale, string>>;
+}
+
+const { currentLocale, currentPath, label, translationUrls = {} } = Astro.props;
+
+function getTargetUrl(targetLocale: Locale): string {
+  if (targetLocale === currentLocale) {
+    return currentPath.startsWith(`/${currentLocale}/`) ? currentPath : `/${currentLocale}/`;
+  }
+  if (translationUrls[targetLocale]) return translationUrls[targetLocale]!;
+
+  // Mirror structural top-level pages across locales
+  if (currentPath === `/${currentLocale}/archive/`) return `/${targetLocale}/archive/`;
+  if (currentPath === `/${currentLocale}/tags/`) return `/${targetLocale}/tags/`;
+  if (currentPath === `/${currentLocale}/about/`) return `/${targetLocale}/about/`;
+
+  // Default safely to the target language's homepage (prevents 404s on untranslated posts/tags)
+  return `/${targetLocale}/`;
+}
+---
+
+<nav class="lang-switcher" aria-label={label}>
+  {
+    SUPPORTED_LOCALES.map((loc) => {
+      const isActive = loc === currentLocale;
+      const href = getTargetUrl(loc);
+      return (
+        <a
+          href={href}
+          hreflang={LOCALES[loc].htmlLang}
+          class:list={['lang-option', { 'is-active': isActive }]}
+          aria-current={isActive ? 'page' : undefined}
+          data-locale-choice={loc}
+        >
+          {LOCALES[loc].shortLabel}
+        </a>
+      );
+    })
+  }
+</nav>
+
+<script is:inline>
+  (function () {
+    document.querySelectorAll('[data-locale-choice]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const loc = el.getAttribute('data-locale-choice');
+        if (loc) {
+          try {
+            localStorage.setItem('preferred-locale', loc);
+          } catch (_) {}
+        }
+      });
+    });
+  })();
+</script>

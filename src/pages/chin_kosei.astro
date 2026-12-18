@@ -1,0 +1,1047 @@
+---
+import '../styles/global.css';
+import '../styles/diary.css';
+import { DIARY_GITHUB_CONFIG } from '../config/diary';
+
+const MOODS = ['平静', '开心', '沉思', '疲惫', '感慨', '微醺', '失眠'];
+const WEATHERS = ['晴', '多云', '阴', '雨', '雪', '夜'];
+const repoFull = `${DIARY_GITHUB_CONFIG.owner}/${DIARY_GITHUB_CONFIG.repo}`;
+---
+
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>陈孝正日记</title>
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&display=swap"
+    />
+
+    <script is:inline>
+      (function () {
+        try {
+          const saved = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+
+  <body class="diary-page">
+    <!-- ==================== LOCKED PASSWORD GATE ==================== -->
+    <section id="gate-view" class="gate-shell" aria-label="密码解锁">
+      <div class="gate-corner-controls">
+        <button
+          type="button"
+          class="theme-toggle"
+          data-diary-theme-toggle
+          aria-label="切换深浅色主题"
+          title="切换深浅色主题"
+        >
+          <svg
+            class="icon-moon"
+            xmlns="http://www.w3.org/2000/svg"
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+          <svg
+            class="icon-sun"
+            xmlns="http://www.w3.org/2000/svg"
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" /><path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" /><path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="gate-card" class="gate-card">
+        <div class="seal-mark" aria-hidden="true">陳</div>
+        <h1 class="gate-title">陈孝正日记</h1>
+        <p class="gate-subtitle">端到端加密手账 · 凭密匙启阅</p>
+
+        <form id="unlock-form" class="gate-form" autocomplete="off">
+          <div class="password-field">
+            <label for="diary-password" class="sr-only">输入密码</label>
+            <input
+              id="diary-password"
+              type="password"
+              class="password-input"
+              placeholder="输入阅览密码或超管密码"
+              autocomplete="current-password"
+              required
+              autofocus
+            />
+            <button
+              type="button"
+              id="toggle-password-vis"
+              class="password-toggle-btn"
+              aria-label="显示或隐藏密码"
+              title="显示或隐藏密码"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+
+          <button id="unlock-submit" type="submit" class="gate-submit-btn">
+            启阅手账
+          </button>
+          <p id="gate-error" class="gate-error" role="alert"></p>
+        </form>
+
+        <p class="gate-hint">
+          输入一般密码即可直接解密阅览全部日记；<br />
+          输入超管密码可随时撰写、编辑并加密同步至 GitHub。
+        </p>
+      </div>
+
+      <a href="/zh/" class="gate-back-link">← 返回主站博客</a>
+    </section>
+
+    <!-- ==================== UNLOCKED DIARY VIEW ==================== -->
+    <div id="diary-view" class="diary-shell hidden">
+      <header class="diary-header">
+        <div class="diary-container diary-header-inner">
+          <div class="diary-brand">
+            <span class="diary-seal-sm" aria-hidden="true">陳</span>
+            <h1 class="diary-brand-title">陈孝正日记</h1>
+            <span id="role-badge" class="role-badge">阅览模式</span>
+          </div>
+
+          <div class="diary-header-actions">
+            <button id="btn-new-entry" type="button" class="btn btn-primary hidden">
+              + 写新日记
+            </button>
+            <button id="btn-token-panel" type="button" class="btn hidden" title="配置 GitHub 写入凭证">
+              <span id="token-status-dot" class="status-dot" aria-hidden="true"></span>
+              <span>GitHub 凭证</span>
+            </button>
+            <button id="btn-export" type="button" class="btn hidden" title="导出全部日记为 Markdown">
+              导出
+            </button>
+            <button id="btn-refresh" type="button" class="btn" title="从 GitHub 刷新最新日记">
+              刷新
+            </button>
+            <button
+              type="button"
+              class="theme-toggle"
+              data-diary-theme-toggle
+              aria-label="切换深浅色主题"
+              title="切换深浅色主题"
+            >
+              <svg
+                class="icon-moon"
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <svg
+                class="icon-sun"
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" /><path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" /><path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+            </button>
+            <button id="btn-lock" type="button" class="btn btn-ghost">锁定</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="diary-main">
+        <div class="diary-container">
+          <!-- GitHub Token Panel (Admin Only — Stored Encrypted Locally) -->
+          <section id="token-panel" class="token-card hidden" aria-label="GitHub 写入凭证设置">
+            <div class="token-card-head">
+              <h2 class="token-card-title">GitHub 写入凭证（仅本机加密保存）</h2>
+              <button id="btn-close-token" type="button" class="btn btn-ghost btn-sm">收起</button>
+            </div>
+            <ol class="token-steps">
+              <li>
+                前往{' '}
+                <a
+                  href="https://github.com/settings/personal-access-tokens/new"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub Fine-Grained Token 创建页
+                </a>
+                ，新建一个 Token。
+              </li>
+              <li>
+                Repository access 选 <code>Only select repositories</code> → 勾选{' '}
+                <code>{repoFull}</code>。
+              </li>
+              <li>
+                Repository permissions 展开 <code>Contents</code> → 选择{' '}
+                <code>Read and write</code>，生成后粘贴在下方保存即可。
+              </li>
+            </ol>
+
+            <form id="token-form" class="token-form" autocomplete="off">
+              <label for="gh-pat-input" class="sr-only">GitHub Fine-Grained Token</label>
+              <input
+                id="gh-pat-input"
+                type="password"
+                class="field-input"
+                placeholder="粘贴 github_pat_...（仅超管需要，阅览者无需配置）"
+              />
+              <button id="btn-save-token" type="submit" class="btn btn-primary">
+                验证并加密保存
+              </button>
+              <button id="btn-clear-token" type="button" class="btn btn-danger-text hidden">
+                清除本机凭证
+              </button>
+            </form>
+
+            <p id="token-status-note" class="token-note">
+              日记内容会以 AES-256-GCM 加密存入独立分支 <code>{DIARY_GITHUB_CONFIG.branch}</code>
+              的 <code>{DIARY_GITHUB_CONFIG.filePath}</code>，不会触发博客重新构建。你的 Token
+              会用超管密钥加密后仅存放在当前浏览器，不会上传到任何服务器。
+            </p>
+          </section>
+
+          <!-- Admin Composer Panel -->
+          <section id="composer-panel" class="composer-card hidden" aria-label="撰写日记">
+            <div class="composer-head">
+              <h2 id="composer-heading" class="composer-heading">写一篇新日记</h2>
+              <button id="btn-close-composer" type="button" class="btn btn-ghost btn-sm">
+                收起
+              </button>
+            </div>
+
+            <form id="composer-form">
+              <input type="hidden" id="editing-entry-id" value="" />
+
+              <div class="composer-grid">
+                <input
+                  id="entry-title"
+                  type="text"
+                  class="field-input"
+                  placeholder="标题（可选，不填也可直接发）"
+                  maxlength="120"
+                />
+                <input id="entry-date" type="date" class="field-input" required />
+                <input
+                  id="entry-location"
+                  type="text"
+                  class="field-input"
+                  placeholder="地点（可选）"
+                  maxlength="40"
+                />
+              </div>
+
+              <div class="chip-rows">
+                <div class="chip-row" data-chip-group="mood">
+                  <span class="chip-label">心情</span>
+                  {
+                    MOODS.map((m) => (
+                      <button type="button" class="chip-btn" data-chip-value={m}>
+                        {m}
+                      </button>
+                    ))
+                  }
+                </div>
+                <div class="chip-row" data-chip-group="weather">
+                  <span class="chip-label">天气</span>
+                  {
+                    WEATHERS.map((w) => (
+                      <button type="button" class="chip-btn" data-chip-value={w}>
+                        {w}
+                      </button>
+                    ))
+                  }
+                </div>
+              </div>
+
+              <div class="editor-bar">
+                <div class="md-tools">
+                  <button type="button" class="md-tool-btn" data-md-insert="**文字**" title="加粗">
+                    B
+                  </button>
+                  <button type="button" class="md-tool-btn" data-md-insert="*文字*" title="斜体">
+                    I
+                  </button>
+                  <button type="button" class="md-tool-btn" data-md-insert="## " title="小标题">
+                    H2
+                  </button>
+                  <button type="button" class="md-tool-btn" data-md-insert="> " title="引用">
+                    Quote
+                  </button>
+                  <button type="button" class="md-tool-btn" data-md-insert="- " title="列表">
+                    List
+                  </button>
+                  <button type="button" class="md-tool-btn" data-md-insert="`代码`" title="行内代码">
+                    Code
+                  </button>
+                  <button type="button" class="md-tool-btn" data-md-insert="\n---\n" title="分割线">
+                    HR
+                  </button>
+                </div>
+
+                <div class="editor-tabs" role="tablist">
+                  <button
+                    type="button"
+                    id="tab-write"
+                    class="editor-tab is-active"
+                    role="tab"
+                    aria-selected="true"
+                  >
+                    写作
+                  </button>
+                  <button
+                    type="button"
+                    id="tab-preview"
+                    class="editor-tab"
+                    role="tab"
+                    aria-selected="false"
+                  >
+                    预览
+                  </button>
+                </div>
+              </div>
+
+              <textarea
+                id="entry-content"
+                class="composer-textarea"
+                placeholder="写下今天想说的话……（支持 Markdown，Ctrl / Cmd + Enter 快捷加密发布至 GitHub）"
+                required
+              ></textarea>
+              <div id="entry-preview" class="composer-preview entry-body hidden"></div>
+
+              <div class="composer-footer">
+                <label class="pin-checkbox">
+                  <input id="entry-pinned" type="checkbox" />
+                  <span>置顶此篇日记</span>
+                </label>
+
+                <div class="composer-actions">
+                  <button id="btn-cancel-edit" type="button" class="btn">取消</button>
+                  <button id="btn-save-entry" type="submit" class="btn btn-primary">
+                    加密发布到 GitHub
+                  </button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <!-- Search & Stats Bar -->
+          <div class="diary-toolbar">
+            <div class="search-box">
+              <label for="diary-search" class="sr-only">搜索日记</label>
+              <input
+                id="diary-search"
+                type="search"
+                class="search-input"
+                placeholder="搜索标题、正文、心情或地点……"
+              />
+            </div>
+            <span id="diary-stats" class="diary-stats"></span>
+          </div>
+
+          <!-- Entries List -->
+          <div id="entries-feed" class="entries-feed"></div>
+          <div id="entries-empty" class="empty-state hidden">
+            暂无日记记录。
+          </div>
+        </div>
+      </main>
+
+      <footer class="diary-footer">
+        <div class="diary-container diary-footer-inner">
+          <span>陈孝正日记 · AES-256-GCM 端到端加密 · 存档于 GitHub</span>
+          <a href="/zh/">← 返回主站博客</a>
+        </div>
+      </footer>
+    </div>
+
+    <div id="diary-toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      import {
+        GitHubDiaryClient,
+        type DiaryEntry,
+        type DiaryRole,
+      } from '../lib/diaryClient';
+      import { renderDiaryMarkdown } from '../lib/diaryMarkdown';
+
+      const client = new GitHubDiaryClient();
+
+      let currentRole: DiaryRole | null = null;
+      let hasGitHubToken = false;
+      let allEntries: DiaryEntry[] = [];
+      let selectedMood = '';
+      let selectedWeather = '';
+      let toastTimer: number | undefined;
+
+      // Elements
+      const gateView = document.getElementById('gate-view')!;
+      const gateCard = document.getElementById('gate-card')!;
+      const diaryView = document.getElementById('diary-view')!;
+      const unlockForm = document.getElementById('unlock-form') as HTMLFormElement;
+      const passwordInput = document.getElementById('diary-password') as HTMLInputElement;
+      const togglePassBtn = document.getElementById('toggle-password-vis')!;
+      const unlockSubmitBtn = document.getElementById('unlock-submit') as HTMLButtonElement;
+      const gateError = document.getElementById('gate-error')!;
+
+      const roleBadge = document.getElementById('role-badge')!;
+      const btnNewEntry = document.getElementById('btn-new-entry')!;
+      const btnTokenPanel = document.getElementById('btn-token-panel')!;
+      const tokenStatusDot = document.getElementById('token-status-dot')!;
+      const btnExport = document.getElementById('btn-export')!;
+      const btnRefresh = document.getElementById('btn-refresh') as HTMLButtonElement;
+      const btnLock = document.getElementById('btn-lock')!;
+
+      const tokenPanel = document.getElementById('token-panel')!;
+      const btnCloseToken = document.getElementById('btn-close-token')!;
+      const tokenForm = document.getElementById('token-form') as HTMLFormElement;
+      const ghPatInput = document.getElementById('gh-pat-input') as HTMLInputElement;
+      const btnSaveToken = document.getElementById('btn-save-token') as HTMLButtonElement;
+      const btnClearToken = document.getElementById('btn-clear-token')!;
+
+      const composerPanel = document.getElementById('composer-panel')!;
+      const composerHeading = document.getElementById('composer-heading')!;
+      const composerForm = document.getElementById('composer-form') as HTMLFormElement;
+      const editingIdInput = document.getElementById('editing-entry-id') as HTMLInputElement;
+      const titleInput = document.getElementById('entry-title') as HTMLInputElement;
+      const dateInput = document.getElementById('entry-date') as HTMLInputElement;
+      const locationInput = document.getElementById('entry-location') as HTMLInputElement;
+      const contentInput = document.getElementById('entry-content') as HTMLTextAreaElement;
+      const previewPane = document.getElementById('entry-preview')!;
+      const pinnedInput = document.getElementById('entry-pinned') as HTMLInputElement;
+      const btnSaveEntry = document.getElementById('btn-save-entry') as HTMLButtonElement;
+      const btnCloseComposer = document.getElementById('btn-close-composer')!;
+      const btnCancelEdit = document.getElementById('btn-cancel-edit')!;
+      const tabWrite = document.getElementById('tab-write')!;
+      const tabPreview = document.getElementById('tab-preview')!;
+
+      const searchInput = document.getElementById('diary-search') as HTMLInputElement;
+      const statsEl = document.getElementById('diary-stats')!;
+      const feedEl = document.getElementById('entries-feed')!;
+      const emptyEl = document.getElementById('entries-empty')!;
+      const toastEl = document.getElementById('diary-toast')!;
+
+      function showToast(message: string): void {
+        toastEl.textContent = message;
+        toastEl.classList.add('is-visible');
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          toastEl.classList.remove('is-visible');
+        }, 2800);
+      }
+
+      function todayStr(): string {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatEntryDateHeader(dateStr: string): { main: string; sub: string } {
+        const parts = dateStr.split('-').map(Number);
+        if (parts.length !== 3 || parts.some(Number.isNaN)) {
+          return { main: dateStr, sub: '' };
+        }
+        const [y, m, d] = parts;
+        const dt = new Date(y, m - 1, d);
+        const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        return {
+          main: `${m}月${d}日`,
+          sub: `${y} · ${weekdays[dt.getDay()]}`,
+        };
+      }
+
+      function formatTimestamp(iso: string): string {
+        if (!iso) return '';
+        const dt = new Date(iso);
+        if (Number.isNaN(dt.getTime())) return '';
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        const hh = String(dt.getHours()).padStart(2, '0');
+        const mm = String(dt.getMinutes()).padStart(2, '0');
+        return `${dt.getFullYear()}-${m}-${d} ${hh}:${mm}`;
+      }
+
+      function escapeText(str: string): string {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function syncTokenStatusUI(): void {
+        tokenStatusDot.classList.toggle('is-ready', hasGitHubToken);
+        btnClearToken.classList.toggle('hidden', !hasGitHubToken);
+        ghPatInput.placeholder = hasGitHubToken
+          ? '本机已加密保存凭证（如需更换可粘贴新 Token）'
+          : '粘贴 github_pat_...（仅超管需要，阅览者无需配置）';
+      }
+
+      // Theme toggle
+      document.querySelectorAll('[data-diary-theme-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const root = document.documentElement;
+          const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try {
+            localStorage.setItem('theme', next);
+          } catch (_) {}
+        });
+      });
+
+      // Password visibility toggle
+      togglePassBtn.addEventListener('click', () => {
+        passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+        passwordInput.focus();
+      });
+
+      // GitHub Token panel actions
+      btnTokenPanel.addEventListener('click', () => {
+        tokenPanel.classList.toggle('hidden');
+        if (!tokenPanel.classList.contains('hidden')) {
+          ghPatInput.focus();
+        }
+      });
+
+      btnCloseToken.addEventListener('click', () => {
+        tokenPanel.classList.add('hidden');
+      });
+
+      tokenForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pat = ghPatInput.value.trim();
+        if (!pat) {
+          showToast('请先粘贴 GitHub Fine-Grained Token');
+          return;
+        }
+        btnSaveToken.disabled = true;
+        btnSaveToken.textContent = '验证中…';
+        try {
+          await client.saveAdminPat(pat);
+          hasGitHubToken = true;
+          ghPatInput.value = '';
+          syncTokenStatusUI();
+          tokenPanel.classList.add('hidden');
+          showToast('GitHub 凭证验证成功，已加密保存至本机');
+        } catch (err) {
+          showToast((err as Error).message || '凭证验证失败');
+        } finally {
+          btnSaveToken.disabled = false;
+          btnSaveToken.textContent = '验证并加密保存';
+        }
+      });
+
+      btnClearToken.addEventListener('click', () => {
+        if (!window.confirm('确定清除当前浏览器保存的 GitHub 写入凭证吗？（不会影响已发布的日记）')) {
+          return;
+        }
+        client.clearAdminPat();
+        hasGitHubToken = false;
+        syncTokenStatusUI();
+        showToast('已清除本机 GitHub 凭证');
+      });
+
+      // Mood / Weather chips
+      function syncChips(): void {
+        document.querySelectorAll<HTMLButtonElement>('[data-chip-group="mood"] .chip-btn').forEach((btn) => {
+          btn.classList.toggle('is-selected', btn.dataset.chipValue === selectedMood);
+        });
+        document.querySelectorAll<HTMLButtonElement>('[data-chip-group="weather"] .chip-btn').forEach((btn) => {
+          btn.classList.toggle('is-selected', btn.dataset.chipValue === selectedWeather);
+        });
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('[data-chip-group="mood"] .chip-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.chipValue || '';
+          selectedMood = selectedMood === val ? '' : val;
+          syncChips();
+        });
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('[data-chip-group="weather"] .chip-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.chipValue || '';
+          selectedWeather = selectedWeather === val ? '' : val;
+          syncChips();
+        });
+      });
+
+      // Markdown quick insert
+      document.querySelectorAll<HTMLButtonElement>('[data-md-insert]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setEditorTab('write');
+          const snippet = (btn.dataset.mdInsert || '').replace(/\\n/g, '\n');
+          const start = contentInput.selectionStart;
+          const end = contentInput.selectionEnd;
+          const before = contentInput.value.slice(0, start);
+          const selected = contentInput.value.slice(start, end);
+          const after = contentInput.value.slice(end);
+
+          let inserted = snippet;
+          if (selected && snippet.includes('文字')) {
+            inserted = snippet.replace('文字', selected);
+          } else if (selected && snippet.includes('代码')) {
+            inserted = snippet.replace('代码', selected);
+          }
+          contentInput.value = before + inserted + after;
+          const cursor = start + inserted.length;
+          contentInput.focus();
+          contentInput.setSelectionRange(cursor, cursor);
+        });
+      });
+
+      function setEditorTab(mode: 'write' | 'preview'): void {
+        const isPreview = mode === 'preview';
+        tabWrite.classList.toggle('is-active', !isPreview);
+        tabPreview.classList.toggle('is-active', isPreview);
+        tabWrite.setAttribute('aria-selected', String(!isPreview));
+        tabPreview.setAttribute('aria-selected', String(isPreview));
+        contentInput.classList.toggle('hidden', isPreview);
+        previewPane.classList.toggle('hidden', !isPreview);
+        if (isPreview) {
+          previewPane.innerHTML =
+            renderDiaryMarkdown(contentInput.value) ||
+            '<p style="color:var(--text-muted)">（暂无内容可预览）</p>';
+        }
+      }
+
+      tabWrite.addEventListener('click', () => setEditorTab('write'));
+      tabPreview.addEventListener('click', () => setEditorTab('preview'));
+
+      function resetComposer(): void {
+        editingIdInput.value = '';
+        titleInput.value = '';
+        dateInput.value = todayStr();
+        locationInput.value = '';
+        contentInput.value = '';
+        pinnedInput.checked = false;
+        selectedMood = '';
+        selectedWeather = '';
+        syncChips();
+        setEditorTab('write');
+        composerHeading.textContent = '写一篇新日记';
+        btnSaveEntry.textContent = '加密发布到 GitHub';
+      }
+
+      function openComposerForNew(): void {
+        resetComposer();
+        composerPanel.classList.remove('hidden');
+        if (!hasGitHubToken) {
+          tokenPanel.classList.remove('hidden');
+        }
+        contentInput.focus();
+        composerPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function openComposerForEdit(entry: DiaryEntry): void {
+        editingIdInput.value = entry.id;
+        titleInput.value = entry.title || '';
+        dateInput.value = entry.date || todayStr();
+        locationInput.value = entry.location || '';
+        contentInput.value = entry.content || '';
+        pinnedInput.checked = Boolean(entry.pinned);
+        selectedMood = entry.mood || '';
+        selectedWeather = entry.weather || '';
+        syncChips();
+        setEditorTab('write');
+        composerHeading.textContent = '编辑日记';
+        btnSaveEntry.textContent = '保存并同步到 GitHub';
+        composerPanel.classList.remove('hidden');
+        composerPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        contentInput.focus();
+      }
+
+      function closeComposer(): void {
+        composerPanel.classList.add('hidden');
+        resetComposer();
+      }
+
+      btnNewEntry.addEventListener('click', () => {
+        if (composerPanel.classList.contains('hidden')) {
+          openComposerForNew();
+        } else {
+          closeComposer();
+        }
+      });
+      btnCloseComposer.addEventListener('click', closeComposer);
+      btnCancelEdit.addEventListener('click', closeComposer);
+
+      contentInput.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          composerForm.requestSubmit();
+        }
+      });
+
+      function renderEntries(): void {
+        const keyword = searchInput.value.trim().toLowerCase();
+        const filtered = keyword
+          ? allEntries.filter((e) =>
+              [e.title, e.content, e.date, e.mood, e.weather, e.location]
+                .join(' ')
+                .toLowerCase()
+                .includes(keyword),
+            )
+          : allEntries;
+
+        statsEl.textContent = keyword
+          ? `筛选 ${filtered.length} / 共 ${allEntries.length} 篇`
+          : `共 ${allEntries.length} 篇`;
+
+        if (filtered.length === 0) {
+          feedEl.innerHTML = '';
+          emptyEl.textContent = keyword
+            ? '没有找到匹配的日记。'
+            : currentRole === 'admin'
+              ? '还没有写下第一篇日记，点击右上角「+ 写新日记」开始记录。'
+              : '手账暂时还是空白的。';
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        const isAdmin = currentRole === 'admin';
+
+        feedEl.innerHTML = filtered
+          .map((entry) => {
+            const d = formatEntryDateHeader(entry.date);
+            const pills: string[] = [];
+            if (entry.pinned) pills.push(`<span class="meta-pill is-pin">置顶</span>`);
+            if (entry.weather) pills.push(`<span class="meta-pill">${escapeText(entry.weather)}</span>`);
+            if (entry.mood) pills.push(`<span class="meta-pill">${escapeText(entry.mood)}</span>`);
+            if (entry.location) pills.push(`<span class="meta-pill">${escapeText(entry.location)}</span>`);
+
+            const adminControls = isAdmin
+              ? `<div class="entry-admin-actions">
+                   <button type="button" class="btn btn-ghost btn-sm" data-action="pin" data-id="${escapeText(entry.id)}">${entry.pinned ? '取消置顶' : '置顶'}</button>
+                   <button type="button" class="btn btn-ghost btn-sm" data-action="edit" data-id="${escapeText(entry.id)}">编辑</button>
+                   <button type="button" class="btn btn-ghost btn-sm btn-danger-text" data-action="delete" data-id="${escapeText(entry.id)}">删除</button>
+                 </div>`
+              : '';
+
+            const titleHtml = entry.title
+              ? `<h2 class="entry-title">${escapeText(entry.title)}</h2>`
+              : '';
+
+            const editedNote =
+              entry.updatedAt && entry.updatedAt !== entry.createdAt
+                ? `编辑于 ${formatTimestamp(entry.updatedAt)}`
+                : '';
+
+            return `<article class="entry-card${entry.pinned ? ' is-pinned' : ''}">
+              <header class="entry-head">
+                <div>
+                  <div class="entry-date-group">
+                    <time class="entry-date-main" datetime="${escapeText(entry.date)}">${escapeText(d.main)}</time>
+                    <span class="entry-date-sub">${escapeText(d.sub)}</span>
+                  </div>
+                  ${pills.length ? `<div class="entry-meta-pills">${pills.join('')}</div>` : ''}
+                </div>
+                ${adminControls}
+              </header>
+              ${titleHtml}
+              <div class="entry-body">${renderDiaryMarkdown(entry.content)}</div>
+              <footer class="entry-foot">
+                <span>记录于 ${escapeText(formatTimestamp(entry.createdAt))}</span>
+                <span>${escapeText(editedNote)}</span>
+              </footer>
+            </article>`;
+          })
+          .join('');
+      }
+
+      // Entry card admin actions
+      feedEl.addEventListener('click', async (e) => {
+        const target = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-action]');
+        if (!target || currentRole !== 'admin') return;
+        const action = target.dataset.action;
+        const id = target.dataset.id;
+        if (!id) return;
+        const entry = allEntries.find((item) => item.id === id);
+        if (!entry) return;
+
+        if (action === 'edit') {
+          openComposerForEdit(entry);
+          return;
+        }
+
+        if (!hasGitHubToken) {
+          tokenPanel.classList.remove('hidden');
+          showToast('请先配置 GitHub 写入凭证');
+          return;
+        }
+
+        if (action === 'pin') {
+          target.disabled = true;
+          try {
+            allEntries = await client.togglePin(id, !entry.pinned, allEntries);
+            renderEntries();
+            showToast(entry.pinned ? '已取消置顶并同步至 GitHub' : '已置顶并同步至 GitHub');
+          } catch (err) {
+            showToast((err as Error).message || '同步失败');
+          } finally {
+            target.disabled = false;
+          }
+          return;
+        }
+
+        if (action === 'delete') {
+          const label = entry.title ? `《${entry.title}》` : `${entry.date} 的这篇日记`;
+          if (!window.confirm(`确定要删除 ${label} 吗？删除后会立即同步到 GitHub。`)) return;
+          target.disabled = true;
+          try {
+            allEntries = await client.deleteEntry(id, allEntries);
+            if (editingIdInput.value === id) closeComposer();
+            renderEntries();
+            showToast('日记已删除并同步至 GitHub');
+          } catch (err) {
+            showToast((err as Error).message || '删除失败');
+          } finally {
+            target.disabled = false;
+          }
+        }
+      });
+
+      // Publish / Edit diary entry
+      composerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (currentRole !== 'admin') return;
+        const content = contentInput.value.trim();
+        if (!content) {
+          showToast('请先写点内容再发布');
+          return;
+        }
+
+        if (!hasGitHubToken) {
+          tokenPanel.classList.remove('hidden');
+          ghPatInput.focus();
+          showToast('请先填入并保存 GitHub 写入凭证');
+          return;
+        }
+
+        const payload = {
+          title: titleInput.value.trim(),
+          content,
+          date: dateInput.value || todayStr(),
+          mood: selectedMood,
+          weather: selectedWeather,
+          location: locationInput.value.trim(),
+          pinned: pinnedInput.checked,
+        };
+
+        btnSaveEntry.disabled = true;
+        const editingId = editingIdInput.value;
+        btnSaveEntry.textContent = editingId ? '加密同步中…' : '加密发布中…';
+
+        try {
+          allEntries = editingId
+            ? await client.updateEntry(editingId, payload, allEntries)
+            : await client.createEntry(payload, allEntries);
+          closeComposer();
+          renderEntries();
+          showToast(editingId ? '修改已加密同步至 GitHub' : '新日记已加密发布至 GitHub');
+        } catch (err) {
+          showToast((err as Error).message || '同步到 GitHub 失败');
+        } finally {
+          btnSaveEntry.disabled = false;
+          btnSaveEntry.textContent = editingIdInput.value ? '保存并同步到 GitHub' : '加密发布到 GitHub';
+        }
+      });
+
+      // Export Markdown backup
+      btnExport.addEventListener('click', () => {
+        if (currentRole !== 'admin') return;
+        const md = [
+          '# 陈孝正日记（导出备份）',
+          '',
+          ...allEntries.map((e) => {
+            const meta = [e.date, e.weather, e.mood, e.location].filter(Boolean).join(' · ');
+            return [
+              `## ${e.title || e.date}`,
+              `> ${meta}`,
+              '',
+              e.content,
+              '',
+              '---',
+              '',
+            ].join('\n');
+          }),
+        ].join('\n');
+
+        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `chin-kosei-diary-${todayStr()}.md`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已导出 Markdown 备份');
+      });
+
+      // Refresh from GitHub
+      btnRefresh.addEventListener('click', async () => {
+        btnRefresh.disabled = true;
+        try {
+          const data = await client.fetchEntries();
+          allEntries = data.entries;
+          hasGitHubToken = data.hasGitHubToken;
+          syncTokenStatusUI();
+          renderEntries();
+          showToast('已从 GitHub 同步最新日记');
+        } catch (err) {
+          showToast((err as Error).message || '刷新失败');
+        } finally {
+          btnRefresh.disabled = false;
+        }
+      });
+
+      searchInput.addEventListener('input', renderEntries);
+
+      // Lock / Logout
+      function showLockedView(): void {
+        client.clearSession();
+        currentRole = null;
+        hasGitHubToken = false;
+        allEntries = [];
+        closeComposer();
+        tokenPanel.classList.add('hidden');
+        diaryView.classList.add('hidden');
+        gateView.classList.remove('hidden');
+        passwordInput.value = '';
+        gateError.textContent = '';
+        passwordInput.focus();
+      }
+
+      btnLock.addEventListener('click', () => {
+        showLockedView();
+        showToast('手账已锁定');
+      });
+
+      async function enterUnlockedView(role: DiaryRole): Promise<void> {
+        currentRole = role;
+        const isAdmin = role === 'admin';
+        roleBadge.textContent = isAdmin ? '超管模式' : '阅览模式';
+        roleBadge.classList.toggle('is-admin', isAdmin);
+        btnNewEntry.classList.toggle('hidden', !isAdmin);
+        btnTokenPanel.classList.toggle('hidden', !isAdmin);
+        btnExport.classList.toggle('hidden', !isAdmin);
+
+        const data = await client.fetchEntries();
+        allEntries = data.entries;
+        hasGitHubToken = data.hasGitHubToken;
+        syncTokenStatusUI();
+
+        // Gently show GitHub token setup guide on first admin entry when not yet configured
+        tokenPanel.classList.toggle('hidden', !(isAdmin && !hasGitHubToken));
+
+        gateView.classList.add('hidden');
+        diaryView.classList.remove('hidden');
+        renderEntries();
+      }
+
+      // Unlock submit
+      unlockForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const password = passwordInput.value;
+        if (!password) return;
+
+        gateError.textContent = '';
+        unlockSubmitBtn.disabled = true;
+        unlockSubmitBtn.textContent = '解密验证中…';
+
+        try {
+          const material = await client.login(password);
+          await enterUnlockedView(material.role);
+          showToast(material.role === 'admin' ? '已进入超管写作模式' : '已解锁阅览模式');
+        } catch (err) {
+          gateError.textContent = (err as Error).message || '密码不正确，请重试。';
+          gateCard.classList.remove('shake');
+          void gateCard.offsetWidth;
+          gateCard.classList.add('shake');
+          passwordInput.select();
+        } finally {
+          unlockSubmitBtn.disabled = false;
+          unlockSubmitBtn.textContent = '启阅手账';
+        }
+      });
+
+      // Auto-restore active tab session
+      (async function bootstrap() {
+        const saved = client.getSavedSession();
+        if (!saved) return;
+        try {
+          await enterUnlockedView(saved.role);
+        } catch {
+          showLockedView();
+        }
+      })();
+    </script>
+  </body>
+</html>

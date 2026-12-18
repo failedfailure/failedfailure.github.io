@@ -1,0 +1,57 @@
+---
+import { LOCALES, type Locale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
+import {
+  estimateReadingTime,
+  formatShortDate,
+  getPostEntryUrl,
+  type BlogEntry,
+} from '../i18n/utils';
+
+interface Props {
+  post: BlogEntry;
+  locale: Locale;
+  otherLocales?: Locale[];
+}
+
+const { post, locale, otherLocales = [] } = Astro.props;
+const t = useTranslations(locale);
+const url = getPostEntryUrl(post);
+const readMins = estimateReadingTime(post.body);
+---
+
+<li class="post-item">
+  <a href={url} class="post-item-link">
+    <div class="post-item-meta">
+      <time class="post-item-date" datetime={post.data.pubDate.toISOString()}>
+        {formatShortDate(post.data.pubDate)}
+      </time>
+      <span>·</span>
+      <span>{t.post.readingTime(readMins)}</span>
+      {
+        otherLocales.length > 0 && (
+          <>
+            <span>·</span>
+            {otherLocales.map((loc) => (
+              <span class="lang-badge">{LOCALES[loc].shortLabel}</span>
+            ))}
+          </>
+        )
+      }
+    </div>
+    <h3 class="post-item-title">{post.data.title}</h3>
+    {post.data.description && <p class="post-item-desc">{post.data.description}</p>}
+  </a>
+
+  {
+    post.data.tags.length > 0 && (
+      <div class="post-item-footer">
+        {post.data.tags.map((tag) => (
+          <a href={`/${locale}/tags/${encodeURIComponent(tag)}/`} class="tag-pill">
+            #{tag}
+          </a>
+        ))}
+      </div>
+    )
+  }
+</li>

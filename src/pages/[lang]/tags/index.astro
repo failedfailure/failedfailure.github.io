@@ -1,0 +1,37 @@
+---
+import { SUPPORTED_LOCALES, type Locale } from '../../../i18n/config';
+import { useTranslations } from '../../../i18n/ui';
+import { getPostsByLocale, getTagCounts } from '../../../i18n/utils';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return SUPPORTED_LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const t = useTranslations(lang);
+const posts = await getPostsByLocale(lang);
+const tags = getTagCounts(posts);
+---
+
+<BaseLayout locale={lang} title={t.tags.title} description={t.tags.description}>
+  <header class="page-header">
+    <h1 class="page-title">{t.tags.title}</h1>
+    <p class="page-desc">{t.tags.description}</p>
+  </header>
+
+  {
+    tags.length > 0 ? (
+      <div class="tag-cloud">
+        {tags.map(({ tag, count }) => (
+          <a href={`/${lang}/tags/${encodeURIComponent(tag)}/`} class="tag-cloud-item">
+            <span>#{tag}</span>
+            <span class="tag-cloud-count">{count}</span>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <div class="empty-state">{t.tags.empty}</div>
+    )
+  }
+</BaseLayout>

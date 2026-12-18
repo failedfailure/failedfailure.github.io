@@ -1,0 +1,65 @@
+---
+import { LOCALES, SUPPORTED_LOCALES, type Locale } from '../../i18n/config';
+import { useTranslations } from '../../i18n/ui';
+import {
+  getAllPublishedPosts,
+  getAvailableLocaleBadges,
+  getPostLocale,
+} from '../../i18n/utils';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LegacyBanner from '../../components/LegacyBanner.astro';
+import PostListItem from '../../components/PostListItem.astro';
+
+export function getStaticPaths() {
+  return SUPPORTED_LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const config = LOCALES[lang];
+const t = useTranslations(lang);
+
+const allPosts = await getAllPublishedPosts();
+const posts = allPosts.filter((p) => getPostLocale(p) === lang);
+---
+
+<BaseLayout locale={lang}>
+  <section class="home-hero">
+    <p class="hero-eyebrow">{t.home.heroEyebrow}</p>
+    <h1 class="hero-title">{config.siteTitle}</h1>
+    <p class="hero-desc">{config.siteDescription}</p>
+  </section>
+
+  <!-- Dedicated Homepage Entry for 2022–2023 Legacy Blog Posts -->
+  <LegacyBanner locale={lang} />
+
+  <section aria-labelledby="recent-posts-heading">
+    <div class="section-header">
+      <h2 id="recent-posts-heading" class="section-title">
+        {t.home.latestPosts} · {t.home.postCount(posts.length)}
+      </h2>
+      {
+        posts.length > 0 && (
+          <a href={`/${lang}/archive/`} class="section-link">
+            {t.home.viewAllArchive} →
+          </a>
+        )
+      }
+    </div>
+
+    {
+      posts.length > 0 ? (
+        <ul class="post-list">
+          {posts.map((post) => (
+            <PostListItem
+              post={post}
+              locale={lang}
+              otherLocales={getAvailableLocaleBadges(allPosts, post)}
+            />
+          ))}
+        </ul>
+      ) : (
+        <div class="empty-state">{t.home.emptyPosts}</div>
+      )
+    }
+  </section>
+</BaseLayout>

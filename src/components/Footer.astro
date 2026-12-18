@@ -1,0 +1,24 @@
+---
+import { SITE_AUTHOR, type Locale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>© 2022–{currentYear} {SITE_AUTHOR.name} · {t.footer.poweredBy}</span>
+    <div class="footer-links">
+      <a href="/legacy/">{t.footer.legacyLink}</a>
+      <a href={`/${locale}/rss.xml`}>{t.footer.rss}</a>
+      <a href={SITE_AUTHOR.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href={`mailto:${SITE_AUTHOR.email}`}>Email</a>
+    </div>
+  </div>
+</footer>

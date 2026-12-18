@@ -1,0 +1,151 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { LOCALES, type Locale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
+import {
+  estimateReadingTime,
+  formatDate,
+  getPostEntryUrl,
+  type BlogEntry,
+  type PostTranslationLink,
+} from '../i18n/utils';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  locale: Locale;
+  post: BlogEntry;
+  headings: MarkdownHeading[];
+  translations: PostTranslationLink[];
+  prevPost?: BlogEntry;
+  nextPost?: BlogEntry;
+}
+
+const { locale, post, headings, translations, prevPost, nextPost } = Astro.props;
+const t = useTranslations(locale);
+const readMins = estimateReadingTime(post.body);
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+
+const translationUrls: Partial<Record<Locale, string>> = {};
+for (const tr of translations) {
+  translationUrls[tr.locale] = tr.url;
+}
+---
+
+<BaseLayout
+  locale={locale}
+  title={post.data.title}
+  description={post.data.description}
+  translationUrls={translationUrls}
+  ogType="article"
+>
+  <article>
+    <header class="article-header">
+      <a href={`/${locale}/`} class="article-back">
+        ← {t.post.backToList}
+      </a>
+      <h1 class="article-title">{post.data.title}</h1>
+      <div class="article-meta">
+        <span>
+          {t.post.publishedOn}{' '}
+          <time datetime={post.data.pubDate.toISOString()}>
+            {formatDate(post.data.pubDate, locale)}
+          </time>
+        </span>
+        {
+          post.data.updatedDate && (
+            <>
+              <span>·</span>
+              <span>
+                {t.post.updatedOn}{' '}
+                <time datetime={post.data.updatedDate.toISOString()}>
+                  {formatDate(post.data.updatedDate, locale)}
+                </time>
+              </span>
+            </>
+          )
+        }
+        <span>·</span>
+        <span>{t.post.readingTime(readMins)}</span>
+      </div>
+
+      {
+        translations.length > 0 && (
+          <div class="article-translations">
+            <span>{t.post.alsoIn}:</span>
+            {translations.map((tr, i) => (
+              <>
+                {i > 0 && <span aria-hidden="true">·</span>}
+                <a
+                  href={tr.url}
+                  hreflang={LOCALES[tr.locale].htmlLang}
+                  class="translation-link"
+                >
+                  {LOCALES[tr.locale].label}
+                </a>
+              </>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    {
+      tocHeadings.length >= 2 && (
+        <details class="article-toc">
+          <summary>
+            <span>{t.post.tocTitle}</span>
+            <span aria-hidden="true">▾</span>
+          </summary>
+          <ul class="toc-list">
+            {tocHeadings.map((h) => (
+              <li class={`toc-item-${h.depth}`}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )
+    }
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    <footer class="article-footer">
+      {
+        post.data.tags.length > 0 && (
+          <div class="article-tags">
+            {post.data.tags.map((tag) => (
+              <a href={`/${locale}/tags/${encodeURIComponent(tag)}/`} class="tag-pill">
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )
+      }
+
+      {
+        (prevPost || nextPost) && (
+          <nav class="post-nav" aria-label="Post pagination">
+            <div>
+              {prevPost && (
+                <a href={getPostEntryUrl(prevPost)} class="post-nav-card">
+                  <span class="post-nav-label">← {t.post.prevPost}</span>
+                  <span class="post-nav-title">{prevPost.data.title}</span>
+                </a>
+              )}
+            </div>
+            <div>
+              {nextPost && (
+                <a href={getPostEntryUrl(nextPost)} class="post-nav-card is-next">
+                  <span class="post-nav-label">{t.post.nextPost} →</span>
+                  <span class="post-nav-title">{nextPost.data.title}</span>
+                </a>
+              )}
+            </div>
+          </nav>
+        )
+      }
+    </footer>
+  </article>
+</BaseLayout>
